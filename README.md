@@ -1,43 +1,31 @@
-# xDrip CGM — Android / Termux
+# xDrip CGM — Nightscout backend
 
-Wersja uruchamiana w całości lokalnie na telefonie z Androidem. Frontend zachowuje interfejs z repozytorium `xdrip-backup`, a backend pobiera odczyty i terapie z API Nightscout. MongoDB nie jest wymagane.
+Aplikacja korzysta z istniejącego Nightscout przez REST API. Nightscout / MongoDB jest jedynym źródłem danych dla glukozy i terapii; projekt nie tworzy własnej bazy ani lokalnego magazynu wpisów.
 
-## Wymagania
-- Android 7 lub nowszy
-- Termux z F-Droid lub oficjalnego GitHub: https://github.com/termux/termux-app
-- Dostępny adres serwera Nightscout
+## Konfiguracja
 
-## Instalacja w Termux
+Skopiuj `.env.example` do `.env` i ustaw:
 
-```bash
-pkg update -y && pkg upgrade -y
-pkg install -y git nodejs-lts
-git clone https://github.com/MagiCyt-Michasio/cgm.git
-cd cgm
-npm install
-cp .env.example .env
-nano .env
-```
+- `NIGHTSCOUT_URL` — URL Nightscout, bez końcowego ukośnika
+- `API_SECRET` — ten sam API_SECRET ustawiony w Nightscout
+- `PORT` — port backendu (domyślnie 3050)
 
-Ustaw w `.env`:
-- `NIGHTSCOUT_URL` — pełny adres Nightscout, np. `https://moja-domena.example`
-- `API_SECRET` — API Secret Nightscout, jeśli jest wymagany (backend wysyła SHA-1 w nagłówku `api-secret`).
+Backend wysyła SHA-1 API_SECRET w nagłówku `api-secret`.
 
-Następnie:
+## Endpointy
 
-```bash
-npm run check
-npm start
-```
+- `GET /health` — sprawdza połączenie z Nightscout
+- `GET /dane/api/data?hours=72` — dane CGM i terapie z NS
+- `GET /dane/api/history?days=7` — historia i dzienne agregaty
+- `GET /dane/api/stats?days=14` — statystyki z wybranego okresu
+- `GET /dane/api/treemap` — terapie/insulina z NS
+- `POST /dane/api/treatments` — dodaje terapię do NS
 
-Otwórz w przeglądarce telefonu: http://127.0.0.1:3050/dane
+Zakres danych: maksymalnie 90 dni historii i 2160 godzin w endpointcie danych.
 
-## Dane i bezpieczeństwo
-- Odczyty CGM i terapie są pobierane z API Nightscout.
-- Ręcznie dodane wpisy są przechowywane lokalnie w `data/treatments.json`.
-- Usuwanie dotyczy wyłącznie wpisów lokalnych. Wpisów pobranych z Nightscout aplikacja nie usuwa.
-- Nie udostępniaj portu na zewnątrz. Serwer nasłuchuje tylko na `127.0.0.1`.
-- Kopia lokalnych wpisów: `cp data/treatments.json data/treatments.backup.json`.
+## Bezpieczeństwo i integralność
 
-## Ważne
-To nie jest serwer Nightscout ani kopia bazy MongoDB. Telefon łączy się z istniejącym Nightscout przez HTTP API. Gdy telefon nie ma internetu albo Nightscout jest niedostępny, nie pojawią się nowe dane.
+- Odczyty i terapie są pobierane bezpośrednio z Nightscout.
+- Ręczne wpisy wysłane z aplikacji są zapisywane w Nightscout.
+- Usuwanie wpisów z poziomu tej aplikacji jest wyłączone, aby nie usuwać przypadkowo danych z głównej bazy.
+- Backend nasłuchuje na `127.0.0.1`; wystawiaj go przez kontrolowany reverse proxy/tunel.
