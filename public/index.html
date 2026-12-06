@@ -637,7 +637,7 @@ if (res.entries.length >= 6) {
                         const pt=ds[em.datasetIndex].data[em.index];
                         const ts=new Date(pt.x).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
                         const v=dl==='Ins'?pt.val+'J':pt.val+'g';
-                        if(confirm('Usunąć '+v+' z '+ts+'?')){try{const r=await fetch('/dane/api/treatments/'+pt.x,{method:'DELETE'});if(r.ok)li()}catch(e){}}
+                        if(confirm('Wpis jest przechowywany w Nightscout. Usuwanie z poziomu CGM jest wyłączone, aby chronić historię. Otwórz Nightscout, jeśli chcesz go zmienić.')){}
                     }
                 },
                 plugins:{legend:{display:false},datalabels:{clip:false},tooltip:{backgroundColor:t.c1,titleColor:t.t4,bodyColor:t.t1,borderColor:t.sep,borderWidth:1,bodyFont:{size:11,weight:'bold'},padding:8,cornerRadius:6,callbacks:{label:ctx=>{if(ctx.dataset.label==='Ins')return ctx.raw.val+'J';if(ctx.dataset.label==='Carb')return ctx.raw.val+'g';return ctx.raw.y}}},zoom:{pan:{enabled:true,mode:'x',onPan:({chart})=>lm(chart)},zoom:{pinch:{enabled:true},wheel:{enabled:true},mode:'x',onZoom:({chart})=>lm(chart)}}},
